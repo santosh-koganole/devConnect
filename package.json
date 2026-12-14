@@ -1,0 +1,21 @@
+{
+  "name": "devconnect",
+  "version": "1.0.0",
+  "description": "Network for Devs",
+  "keywords": [
+    "Node",
+    "JS",
+    "Javascript"
+  ],
+  "license": "ISC",
+  "author": "Santosh Koganole",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start":"node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
