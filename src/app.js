@@ -44,15 +44,17 @@ app.delete("/user", async (req, res) => {
   }
 });
 
-
 app.patch("/user", async (req, res) => {
   const userId = req.body.userId;
   const updatedData = req.body;
   try {
-    const user = await User.findByIdAndUpdate({_id:userId},updatedData);
+    const user = await User.findByIdAndUpdate({ _id: userId }, updatedData, {
+      returnDocument: "after",
+      runValidators: true,
+    });
     res.send("User Updated successfully");
   } catch (err) {
-    res.send(400).send("Something went wrong");
+    res.send(400).send("UPDATE FAILED:" + err.message);
   }
 });
 connectDB()
