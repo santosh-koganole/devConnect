@@ -6,8 +6,29 @@ const User = require("./models/user");
 
 app.use(express.json());
 app.post("/signup", async (req, res) => {
-  const user = new User(req.body);
+  const data = req.body;
   try {
+    const ALLOWED_FIELDS = [
+      "firstName",
+      "lastName",
+      "emailId",
+      "password",
+      "gender",
+      "age",
+      "photoUrl",
+      "about",
+      "skills",
+    ];
+    const isCreationAllowed = Object.keys(data).every((k) =>
+      ALLOWED_FIELDS.includes(k),
+    );
+    if (!isCreationAllowed) {
+      throw new Error("User Creation not allowed");
+    }
+    if (data?.skills?.length > 10) {
+      throw new Error("Skills cannot be more than 10");
+    }
+    const user = new User(data);
     await user.save();
     res.send("User added successfully");
   } catch (err) {
@@ -44,17 +65,27 @@ app.delete("/user", async (req, res) => {
   }
 });
 
-app.patch("/user", async (req, res) => {
-  const userId = req.body.userId;
+app.patch("/user/:userId", async (req, res) => {
+  const userId = req.params?.userId;
   const updatedData = req.body;
   try {
+    const ALLOWED_UPDATES = ["photoUrl", "about", "gender", "age", "skills"];
+    const isUpdateAllowed = Object.keys(updatedData).every((k) =>
+      ALLOWED_UPDATES.includes(k),
+    );
+    if (!isUpdateAllowed) {
+      throw new Error("Update not allowed");
+    }
+    if (updatedData?.skills?.length > 10) {
+      throw new Error("Skills cannot be more than 10");
+    }
     const user = await User.findByIdAndUpdate({ _id: userId }, updatedData, {
       returnDocument: "after",
       runValidators: true,
     });
     res.send("User Updated successfully");
   } catch (err) {
-    res.send(400).send("UPDATE FAILED:" + err.message);
+    res.status(400).send("UPDATE FAILED:" + err.message);
   }
 });
 connectDB()
@@ -65,5 +96,5 @@ connectDB()
     });
   })
   .catch((err) => {
-    console.log("Databae connection failed!!");
+    console.log("Database connection failed!!");
   });
