@@ -1,28 +1,27 @@
-const adminAuth = (req,res,next) =>{
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
-    const token = "xyz";
-
-    const isAdminAuthorized = token === "xyz";
-
-    if(!isAdminAuthorized){
-        res.status(401).send("Unauthorized request");
-
-    }else{
-        next();
+const userAuth = async (req, res, next) => {
+  try {
+    const { token } = req.cookies;
+    if (!token) {
+      throw new Error("Token is not valid!!!!!!!!!");
     }
-};
 
-const userAuth = (req,res,next) =>{
+    const decodedObj = await jwt.verify(token, process.env.JWT_SECRET);
 
-    const token = "xyz";
+    const { _id } = decodedObj;
 
-    const isUserAuthorized = token === "xyz";
-
-    if(!isUserAuthorized){
-        res.status(401).send("Unauthorized request");
-
-    }else{
-        next();
+    const user = await User.findById(_id);
+    if (!user) {
+      throw new Error("User not found");
     }
+    console.log("USER", user);
+    req.user = user;
+
+    next();
+  } catch (err) {
+    res.status(400).send("ERROR: " + err.message);
+  }
 };
-module.exports ={adminAuth,userAuth}
+module.exports = { userAuth };
